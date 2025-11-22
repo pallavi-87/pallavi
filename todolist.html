@@ -1,0 +1,197 @@
+<<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do List Application</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f1f1;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            width: 450px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px #aaa;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        #taskList {
+            width: 100%;
+            height: 250px;
+            margin-top: 20px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            padding: 10px;
+        }
+
+        .task {
+            background: #fafafa;
+            border: 1px solid #ddd;
+            padding: 8px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+        }
+
+        .done {
+            text-decoration: line-through;
+            color: green;
+        }
+
+        button {
+            width: 48%;
+            padding: 10px;
+            margin: 5px 1%;
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        #exit {
+            background: #cc0000;
+        }
+
+        #exit:hover {
+            background: #990000;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>To-Do List Application</h2>
+
+    <div id="taskList"></div>
+
+    <button onclick="addTask()">Add Task</button>
+    <button onclick="updateTask()">Update Task</button>
+    <button onclick="markDone()">Mark Done</button>
+    <button onclick="deleteTask()">Delete Task</button>
+    <button id="exit" onclick="exitApp()">Exit</button>
+</div>
+
+<script>
+    let tasks = [];
+
+    // Refresh Task Display
+    function displayTasks() {
+        const container = document.getElementById("taskList");
+        container.innerHTML = "";
+
+        if (tasks.length === 0) {
+            container.innerHTML = "<p>No tasks available.</p>";
+            return;
+        }
+
+        tasks.forEach(t => {
+            const div = document.createElement("div");
+            div.classList.add("task");
+
+            if (t.status === "Done") div.classList.add("done");
+
+            div.innerHTML = `<b>ID:</b> ${t.id} | ${t.task} | <b>Status:</b> ${t.status}`;
+            container.appendChild(div);
+        });
+    }
+
+    // Add Task
+    function addTask() {
+        if (tasks.length >= 8) {
+            alert("❌ Maximum 8 tasks allowed.");
+            return;
+        }
+
+        let desc = prompt("Enter task description:");
+        if (!desc || desc.trim() === "") {
+            alert("❌ Description cannot be empty.");
+            return;
+        }
+
+        let newID = tasks.length ? tasks[tasks.length - 1].id + 1 : 1;
+
+        tasks.push({ id: newID, task: desc, status: "Pending" });
+        displayTasks();
+    }
+
+    // Update Task
+    function updateTask() {
+        if (tasks.length === 0) {
+            alert("❌ No tasks to update.");
+            return;
+        }
+
+        let id = parseInt(prompt("Enter Task ID to update:"));
+        if (isNaN(id)) return alert("❌ Invalid ID.");
+
+        let task = tasks.find(t => t.id === id);
+        if (!task) return alert("❌ Task ID not found.");
+
+        let newDesc = prompt("Enter new description:");
+        if (!newDesc || newDesc.trim() === "") return alert("❌ Description cannot be empty.");
+
+        task.task = newDesc;
+        displayTasks();
+    }
+
+    // Mark Done
+    function markDone() {
+        if (tasks.length === 0) {
+            alert("❌ No tasks available.");
+            return;
+        }
+
+        let id = parseInt(prompt("Enter Task ID to mark as Done:"));
+        if (isNaN(id)) return alert("❌ Invalid ID.");
+
+        let task = tasks.find(t => t.id === id);
+        if (!task) return alert("❌ Task ID not found.");
+
+        task.status = "Done";
+        displayTasks();
+    }
+
+    // Delete Task
+    function deleteTask() {
+        if (tasks.length === 0) {
+            alert("❌ No tasks to delete.");
+            return;
+        }
+
+        let id = parseInt(prompt("Enter Task ID to delete:"));
+        if (isNaN(id)) return alert("❌ Invalid ID.");
+
+        tasks = tasks.filter(t => t.id !== id);
+        displayTasks();
+    }
+
+    // Exit
+    function exitApp() {
+        alert("👋 App Closed");
+        window.close(); // Might not work in some browsers
+    }
+
+    // Initial Load
+    displayTasks();
+</script>
+
+</body>
+</html>

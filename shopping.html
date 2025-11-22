@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Shopping Cart Application</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef1f2;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #aaa;
+        }
+
+        h2, h3 {
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+
+        button {
+            padding: 12px 20px;
+            margin: 8px;
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        #checkout {
+            background: green;
+        }
+
+        #checkout:hover {
+            background: darkgreen;
+        }
+
+        .danger {
+            background: red;
+        }
+
+        .danger:hover {
+            background: darkred;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Shopping Cart Application</h2>
+
+    <!-- Products -->
+    <h3>Available Products</h3>
+    <table id="productsTable"></table>
+
+    <!-- Buttons -->
+    <div style="text-align: center;">
+        <button onclick="addToCartPrompt()">Add to Cart</button>
+        <button onclick="viewCart()">View Cart</button>
+        <button onclick="updateCartPrompt()">Update Cart</button>
+        <button onclick="removeItemPrompt()">Remove Item</button>
+        <button id="checkout" onclick="checkout()">Checkout</button>
+    </div>
+
+    <!-- Cart Table -->
+    <h3>Your Cart</h3>
+    <table id="cartTable"></table>
+</div>
+
+<script>
+// ===============================
+// PREDEFINED PRODUCTS
+// ===============================
+const products = [
+    {id: 1, name: "Laptop", price: 45000},
+    {id: 2, name: "Smartphone", price: 15000},
+    {id: 3, name: "Headphones", price: 2000},
+    {id: 4, name: "Keyboard", price: 1200},
+    {id: 5, name: "Mouse", price: 800},
+    {id: 6, name: "Charger", price: 500},
+    {id: 7, name: "USB Cable", price: 300},
+    {id: 8, name: "Backpack", price: 2500},
+];
+
+let cart = []; // Stores cart items
+
+
+// ===============================
+// DISPLAY PRODUCTS
+// ===============================
+function loadProducts() {
+    let table = document.getElementById("productsTable");
+
+    table.innerHTML = `
+        <tr>
+            <th>ID</th><th>Name</th><th>Price (₹)</th>
+        </tr>
+    `;
+
+    products.forEach(p => {
+        table.innerHTML += `
+            <tr>
+                <td>${p.id}</td>
+                <td>${p.name}</td>
+                <td>${p.price}</td>
+            </tr>
+        `;
+    });
+}
+loadProducts();
+
+
+// ===============================
+// ADD TO CART
+// ===============================
+function addToCartPrompt() {
+    let pid = parseInt(prompt("Enter Product ID:"));
+    let qty = parseInt(prompt("Enter Quantity:"));
+
+    if (isNaN(pid) || isNaN(qty) || qty <= 0) {
+        alert("Invalid Input!");
+        return;
+    }
+
+    addToCart(pid, qty);
+}
+
+function addToCart(product_id, quantity) {
+    if (cart.length >= 8) {
+        alert("❌ Cart is full! Max 8 items allowed.");
+        return;
+    }
+
+    const product = products.find(p => p.id === product_id);
+    if (!product) {
+        alert("❌ Product Not Found!");
+        return;
+    }
+
+    // Item exists in cart — increase qty
+    let item = cart.find(c => c.id === product_id);
+    if (item) {
+        item.quantity += quantity;
+        alert("🔄 Quantity Updated!");
+    } else {
+        // Add new item
+        cart.push({
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            quantity: quantity
+        });
+        alert("✅ Added to Cart!");
+    }
+    viewCart();
+}
+
+
+// ===============================
+// VIEW CART
+// ===============================
+function viewCart() {
+    let table = document.getElementById("cartTable");
+
+    if (cart.length === 0) {
+        table.innerHTML = `<tr><td>No items in cart.</td></tr>`;
+        return;
+    }
+
+    table.innerHTML = `
+        <tr>
+            <th>ID</th><th>Name</th><th>Price (₹)</th>
+            <th>Qty</th><th>Subtotal (₹)</th>
+        </tr>
+    `;
+
+    let total = 0;
+
+    cart.forEach(item => {
+        let subtotal = item.price * item.quantity;
+        total += subtotal;
+
+        table.innerHTML += `
+            <tr>
+                <td>${item.id}</td>
+                <td>${item.name}</td>
+                <td>${item.price}</td>
+                <td>${item.quantity}</td>
+                <td>${subtotal}</td>
+            </tr>
+        `;
+    });
+
+    table.innerHTML += `
+        <tr>
+            <td colspan="4"><b>Total</b></td>
+            <td><b>₹${total}</b></td>
+        </tr>
+    `;
+}
+
+
+// ===============================
+// UPDATE CART
+// ===============================
+function updateCartPrompt() {
+    let pid = parseInt(prompt("Enter Product ID to update:"));
+    let qty = parseInt(prompt("Enter new Quantity:"));
+
+    if (isNaN(pid) || isNaN(qty) || qty <= 0) {
+        alert("Invalid Input!");
+        return;
+    }
+
+    let item = cart.find(c => c.id === pid);
+    if (!item) {
+        alert("❌ Item Not Found!");
+        return;
+    }
+
+    item.quantity = qty;
+    alert("🔄 Quantity Updated!");
+    viewCart();
+}
+
+
+// ===============================
+// REMOVE ITEM
+// ===============================
+function removeItemPrompt() {
+    let pid = parseInt(prompt("Enter Product ID to remove:"));
+
+    if (isNaN(pid)) {
+        alert("Invalid ID!");
+        return;
+    }
+
+    cart = cart.filter(c => c.id !== pid);
+    alert("🗑 Item Removed!");
+    viewCart();
+}
+
+
+// ===============================
+// CHECKOUT
+// ===============================
+function checkout() {
+    if (cart.length === 0) {
+        alert("Cart is empty!");
+        return;
+    }
+
+    let total = 0;
+    cart.forEach(item => total += item.price * item.quantity);
+
+    alert("🛒 Checkout Complete!\nTotal Bill: ₹" + total);
+
+    cart = [];
+    viewCart();
+}
+</script>
+
+</body>
+</html>
